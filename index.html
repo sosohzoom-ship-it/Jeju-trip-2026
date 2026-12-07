@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>제주 3박 4일 플래너 (내 버전)</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --card-sub: #f3efe9;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --border: #e7e2da;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --accent-soft: #fff7ed;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --naver: #03c75a;
+      --naver-dark: #02a94c;
+      --naver-soft: #ecfdf3;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 2px 8px rgba(24, 24, 27, 0.06);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111214;
+        --card: #1a1c20;
+        --card-sub: #24272d;
+        --text: #f4f4f5;
+        --text-muted: #a1a1aa;
+        --border: #2c3038;
+        --accent: #fb923c;
+        --accent-dark: #f97316;
+        --accent-soft: rgba(249, 115, 22, 0.16);
+        --green: #34d399;
+        --green-soft: rgba(16, 185, 129, 0.16);
+        --naver: #22d36b;
+        --naver-dark: #16a34a;
+        --naver-soft: rgba(3, 199, 90, 0.14);
+        --danger: #f87171;
+        --danger-soft: rgba(220, 38, 38, 0.16);
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 14px 48px;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .trip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .trip-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .res-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .res-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+    .cost-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cost-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .cost-lbl { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .cost-val { font-size: 13px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .cost-box.spent { background: var(--green-soft); border-color: rgba(5, 150, 105, 0.35); }
+    .cost-box.spent .cost-val { color: var(--green); }
+    .cost-box.total { background: var(--accent-soft); border-color: var(--accent); }
+    .cost-box.total .cost-val { color: var(--accent-dark); }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-family: inherit;
+    }
+
+    .day-tab .d-num { display: block; font-size: 13px; font-weight: 800; }
+    .day-tab .d-sub { display: block; font-size: 10.5px; font-weight: 600; margin-top: 1px; }
+    .day-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 780px) {
+      .layout { grid-template-columns: 1.02fr 0.98fr; align-items: start; }
+    }
+
+    .map-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .svg-map-wrap {
+      width: 100%;
+      height: 225px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .svg-map-wrap { background: linear-gradient(180deg, #0f2433 0%, #163247 100%); }
+    }
+
+    .svg-map-wrap svg { width: 100%; height: 100%; display: block; }
+
+    .map-info { padding: 13px 14px; }
+    .step-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+
+    .step-time {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .step-nav { display: flex; gap: 6px; }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .nav-btn.next { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .nav-btn:disabled { opacity: 0.4; cursor: default; }
+
+    .place-title { font-size: 17px; font-weight: 800; margin: 4px 0 2px; }
+    .place-addr { font-size: 12px; color: var(--text-muted); margin: 0 0 8px; }
+    .place-tip { font-size: 12.5px; background: var(--card-sub); padding: 9px 11px; border-radius: 10px; margin-bottom: 10px; }
+
+    .naver-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .naver-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--naver);
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+
+    .naver-btn.sub {
+      background: var(--naver-soft);
+      color: var(--naver-dark);
+      border: 1px solid rgba(3, 199, 90, 0.35);
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .section-title { font-size: 14.5px; font-weight: 800; margin: 0; }
+    .section-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+    .add-btn {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .add-btn.green { background: var(--green); }
+
+    .timeline { display: flex; flex-direction: column; gap: 8px; }
+
+    .stop-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .stop-item.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    .stop-idx {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: var(--card-sub);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .stop-item.active .stop-idx { background: var(--accent); color: #ffffff; }
+    .stop-body { flex: 1; min-width: 0; }
+    .stop-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .stop-name { font-size: 13.5px; font-weight: 700; }
+    .stop-time { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+    .stop-note { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .stop-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .stop-cost-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .mini-btns { display: flex; gap: 4px; margin-left: auto; }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-btn.del { color: var(--danger); border-color: rgba(220, 38, 38, 0.25); background: var(--danger-soft); }
+
+    .exp-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-sub);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .exp-summary strong { font-size: 13.5px; color: var(--green); font-variant-numeric: tabular-nums; }
+
+    .exp-form { display: grid; grid-template-columns: 76px 1fr 96px auto; gap: 6px; margin-bottom: 10px; }
+    @media (max-width: 520px) {
+      .exp-form { grid-template-columns: 1fr 1fr; }
+      .exp-form input[name="title"] { grid-column: span 2; }
+      .exp-form button { grid-column: span 2; }
+    }
+
+    .inp, .sel {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 8px 9px;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .inp:focus, .sel:focus { border-color: var(--accent); }
+
+    .exp-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .exp-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .exp-day {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .exp-title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .exp-amt { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .exp-empty { font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px 0; }
+
+    .check-list { display: flex; flex-direction: column; gap: 7px; }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 12.5px;
+      user-select: none;
+    }
+
+    .check-item input { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
+    .check-item.done span { text-decoration: line-through; color: var(--text-muted); }
+
+    .check-tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card-sub);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .check-item.done .check-tag { background: var(--green-soft); color: var(--green); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .form-grid { display: flex; flex-direction: column; gap: 9px; }
+    .field-lbl { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; display: block; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+    .btn-full {
+      flex: 1;
+      border: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .btn-cancel { background: var(--card-sub); color: var(--text); }
+    .btn-save { background: var(--accent); color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <div class="trip-badge">✈️ 제주항공 · 셀토스+카시트 · 성인2+유아1</div>
+        <h1>🍊 제주 겨울 3박 4일</h1>
+        <div class="trip-meta">2026.12.26(토) 06:25 김포발 – 12.29(화) 17:45 김포착</div>
+      </div>
+      <button class="res-pill" onclick="scrollToEl('checks-card')">
+        <span class="dot"></span>
+        <span id="res-count">예약 4/6</span>
+      </button>
+    </div>
+
+    <div class="cost-strip">
+      <div class="cost-box" onclick="scrollToEl('expense-card')">
+        <div class="cost-lbl">사전 고정(항공·차·숙소)</div>
+        <div class="cost-val">787,920원</div>
+      </div>
+      <div class="cost-box spent" onclick="scrollToEl('expense-card')">
+        <div class="cost-lbl">내가 쓴 금액</div>
+        <div class="cost-val" id="spent-total">0원</div>
+      </div>
+      <div class="cost-box total" onclick="scrollToEl('expense-card')">
+        <div class="cost-lbl">여행 총 합계</div>
+        <div class="cost-val" id="grand-total">787,920원</div>
+      </div>
+    </div>
+
+    <div class="day-tabs" id="day-tabs">
+      <button class="day-tab active" data-day="0" onclick="selectDay(0)">
+        <span class="d-num">DAY 1</span>
+        <span class="d-sub">12/26(토)</span>
+      </button>
+      <button class="day-tab" data-day="1" onclick="selectDay(1)">
+        <span class="d-num">DAY 2</span>
+        <span class="d-sub">12/27(일)</span>
+      </button>
+      <button class="day-tab" data-day="2" onclick="selectDay(2)">
+        <span class="d-num">DAY 3</span>
+        <span class="d-sub">12/28(월)</span>
+      </button>
+      <button class="day-tab" data-day="3" onclick="selectDay(3)">
+        <span class="d-num">DAY 4</span>
+        <span class="d-sub">12/29(화)</span>
+      </button>
+    </div>
+
+    <div class="layout">
+      <div class="map-card">
+        <div class="svg-map-wrap">
+          <svg id="jeju-svg" viewBox="0 0 430 225" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="map-info">
+          <div class="step-row">
+            <span class="step-time" id="cur-time">07:40</span>
+            <div class="step-nav">
+              <button class="nav-btn" id="btn-prev" onclick="moveStep(-1)">◀ 이전</button>
+              <button class="nav-btn next" id="btn-next" onclick="moveStep(1)">다음 스텝 ▶</button>
+            </div>
+          </div>
+          <div class="place-title" id="cur-name">제주국제공항</div>
+          <div class="place-addr" id="cur-addr">제주특별자치도 제주시 공항로 2</div>
+          <div class="place-tip" id="cur-tip">김포 06:25 → 제주 07:40 도착 · 돌하루팡 셀토스(휘발유) + 카시트 장착</div>
+          <div class="naver-actions">
+            <a class="naver-btn" id="cur-naver-search" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%A0%9C%EC%A3%BC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD">🟢 네이버 지도에서 보기 ↗</a>
+            <a class="naver-btn sub" id="cur-naver-dir" target="_blank" rel="noopener" href="https://map.naver.com/p/directions/-/126.493431,33.507077,%EC%A0%9C%EC%A3%BC%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD,,/car">🚗 길찾기</a>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="day-title">DAY 1 · 공항 → 동부 → 서귀포</h2>
+              <div class="section-sub" id="day-sub">1일차 예상 코스 + 더나은스테이</div>
+            </div>
+            <button class="add-btn" onclick="openStopModal(-1)">+ 일정 추가</button>
+          </div>
+          <div class="timeline" id="timeline"></div>
+        </div>
+
+        <div class="section-card" id="expense-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">💸 내가 쓴 금액 기록</h2>
+              <div class="section-sub">식비·입장권·쇼핑 등 바로 적고 합산돼요</div>
+            </div>
+          </div>
+          <div class="exp-summary">
+            <span>사전 고정 787,920원 + 현장 지출 <span id="exp-count">0건</span></span>
+            <strong id="exp-sum-inline">0원</strong>
+          </div>
+          <form class="exp-form" onsubmit="addExpense(event)">
+            <select class="sel" id="exp-day">
+              <option value="DAY 1">DAY 1</option>
+              <option value="DAY 2">DAY 2</option>
+              <option value="DAY 3">DAY 3</option>
+              <option value="DAY 4">DAY 4</option>
+            </select>
+            <input class="inp" type="text" name="title" id="exp-title" placeholder="사용처 (예: 착한제주고등어)" required />
+            <input class="inp" type="number" id="exp-amt" placeholder="금액(원)" min="0" step="100" required />
+            <button class="add-btn green" type="submit">추가</button>
+          </form>
+          <div class="exp-list" id="exp-list"></div>
+        </div>
+
+        <div class="section-card" id="checks-card">
+          <div class="section-head">
+            <h2 class="section-title">✅ 예약 & 준비 체크</h2>
+            <span class="section-sub">이 브라우저에 자동 저장돼요</span>
+          </div>
+          <div class="check-list" id="check-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="stop-modal" onclick="if(event.target===this) closeStopModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-title">일정 추가</h3>
+        <button class="mini-btn" type="button" onclick="closeStopModal()">닫기</button>
+      </div>
+      <form class="form-grid" onsubmit="saveStop(event)">
+        <div>
+          <label class="field-lbl">시간</label>
+          <input class="inp" type="text" id="m-time" placeholder="예: 12:30" required />
+        </div>
+        <div>
+          <label class="field-lbl">장소명 (네이버 지도 검색어)</label>
+          <input class="inp" type="text" id="m-name" placeholder="예: 우진해장국" required />
+        </div>
+        <div>
+          <label class="field-lbl">주소 (선택)</label>
+          <input class="inp" type="text" id="m-addr" placeholder="예: 제주시 서사로 11" />
+        </div>
+        <div>
+          <label class="field-lbl">메모 / 팁</label>
+          <input class="inp" type="text" id="m-tip" placeholder="예: 고사리육개장 점심" />
+        </div>
+        <div>
+          <label class="field-lbl">지출 금액 (원, 선택)</label>
+          <input class="inp" type="number" id="m-cost" placeholder="예: 32000" min="0" step="100" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-full btn-cancel" type="button" onclick="closeStopModal()">취소</button>
+          <button class="btn-full btn-save" type="submit">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const FIXED_COST = 787920;
+    const DAYS_STORAGE_KEY = "jeju_trip_days_html_v2";
+    const EXP_STORAGE_KEY = "jeju_trip_expenses_html_v1";
+
+    const DEFAULT_DAYS = [
+      {
+        title: "DAY 1 · 공항 → 동부 → 서귀포",
+        sub: "1일차 예상 코스 + 더나은스테이",
+        stops: [
+          { time: "07:40", name: "제주국제공항", addr: "제주특별자치도 제주시 공항로 2", tip: "김포 06:25 → 제주 07:40 도착 · 돌하루팡 셀토스(휘발유) + 카시트 장착", lat: 33.507077, lng: 126.493431, naverQuery: "제주국제공항" },
+          { time: "08:30", name: "착한제주고등어", addr: "제주시 동문로11길 5", tip: "공항에서 15분 · 이른 아침 비행 후 따뜻한 고등어구이/조림 아침 식사", lat: 33.513587, lng: 126.531220, naverQuery: "착한제주고등어 제주" },
+          { time: "10:00", name: "커피템플", addr: "제주시 영평길 269", tip: "감귤밭 뷰 + 시그니처 텐저린 라떼 · 유아 동반 산책하기 좋은 마당", lat: 33.478144, lng: 126.570235, naverQuery: "커피템플 제주" },
+          { time: "11:30", name: "스누피가든", addr: "제주시 구좌읍 금백조로 930", tip: "실내 가든하우스 + 평지 야외 정원이라 유아차 이동 편함 (09:00~18:00)", lat: 33.444197, lng: 126.778306, naverQuery: "스누피가든 제주" },
+          { time: "16:00", name: "더나은스테이", addr: "서귀포시 일주동로 8280", tip: "12/26~28 2박 숙소(112,000원) · 남원/위미 권역 이동 거점", lat: 33.260926, lng: 126.602784, naverQuery: "더나은스테이 서귀포" }
+        ]
+      },
+      {
+        title: "DAY 2 · 남원 동백 & 성산 실내",
+        sub: "더나은스테이 기반 추천 동선",
+        stops: [
+          { time: "10:00", name: "휴애리 자연생활공원", addr: "서귀포시 남원읍 신례동로 256", tip: "더나은스테이에서 차로 10분대 · 12월 동백꽃 + 감귤 체험 + 동물 먹이", lat: 33.308757, lng: 126.633794, naverQuery: "휴애리 자연생활공원" },
+          { time: "13:30", name: "아쿠아플라넷 제주", addr: "서귀포시 성산읍 섭지코지로 95", tip: "겨울 실내 유아 반응 1순위 · 수유실/유아차 대여 완비 (09:30~18:00)", lat: 33.432783, lng: 126.927822, naverQuery: "아쿠아플라넷 제주" },
+          { time: "16:30", name: "성산일출봉", addr: "서귀포시 성산읍 성산리 78", tip: "아래 광장·해안 산책로만 가볍게 보고 서귀포 숙소 복귀", lat: 33.458056, lng: 126.942500, naverQuery: "성산일출봉" }
+        ]
+      },
+      {
+        title: "DAY 3 · 서부 이동 & 귤낭아랫집",
+        sub: "카멜리아힐 → 애월 → 한경면",
+        stops: [
+          { time: "10:30", name: "카멜리아힐", addr: "서귀포시 안덕면 병악로 166", tip: "겨울 동백 명소 · 체크아웃 후 서쪽으로 이동하며 들르기 좋은 위치", lat: 33.289807, lng: 126.368298, naverQuery: "카멜리아힐" },
+          { time: "14:00", name: "아르떼뮤지엄 제주", addr: "제주시 애월읍 어림비로 478", tip: "100% 실내 미디어아트 · 눈비 와도 쾌적하고 유아차 이동 수월", lat: 33.396471, lng: 126.344615, naverQuery: "아르떼뮤지엄 제주" },
+          { time: "16:30", name: "귤낭아랫집", addr: "제주시 한경면 청수로 152", tip: "12/28(월) 마지막 밤 숙소(225,000원) · 한경면 시골 감성 독채", lat: 33.309796, lng: 126.252274, naverQuery: "제주시 한경면 청수로 152" }
+        ]
+      },
+      {
+        title: "DAY 4 · 시장 쇼핑 & 김포 귀가",
+        sub: "16:30 제주항공 출발 → 17:45 김포",
+        stops: [
+          { time: "11:30", name: "동문재래시장", addr: "제주시 동문로4길 9", tip: "오메기떡·한라봉 선물 구매 & 점심 (공항까지 차로 15분)", lat: 33.512212, lng: 126.528202, naverQuery: "제주 동문재래시장" },
+          { time: "14:30", name: "제주국제공항 · 렌트카 반납", addr: "제주특별자치도 제주시 공항로 2", tip: "주유 후 돌하루팡 셀토스 반납 → 16:30 제주항공 탑승 → 17:45 김포 도착", lat: 33.507077, lng: 126.493431, naverQuery: "제주국제공항" }
+        ]
+      }
+    ];
+
+    const CHECKS = [
+      { key: "jeju_html_chk_flight", label: "제주항공 왕복 (310,800원 · 26일 06:25발 / 29일 16:30발)", defaultDone: true },
+      { key: "jeju_html_chk_car", label: "돌하루팡 셀토스(휘발유) + 카시트 (140,120원)", defaultDone: true },
+      { key: "jeju_html_chk_stay1", label: "더나은스테이 2박 (12/26~28 · 112,000원)", defaultDone: true },
+      { key: "jeju_html_chk_stay2", label: "귤낭아랫집 1박 (12/28~29 · 225,000원)", defaultDone: true },
+      { key: "jeju_html_chk_tickets", label: "스누피가든·아쿠아플라넷 모바일 할인권", defaultDone: false },
+      { key: "jeju_html_chk_bag", label: "유아 방한용품·기저귀·보온병·유아차 챙기기", defaultDone: false }
+    ];
+
+    function loadDays() {
+      try {
+        const raw = localStorage.getItem(DAYS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 4) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DAYS));
+    }
+
+    function saveDays() {
+      try { localStorage.setItem(DAYS_STORAGE_KEY, JSON.stringify(days)); } catch (e) {}
+    }
+
+    function loadExpenses() {
+      try {
+        const raw = localStorage.getItem(EXP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveExpenses() {
+      try { localStorage.setItem(EXP_STORAGE_KEY, JSON.stringify(expenses)); } catch (e) {}
+    }
+
+    let days = loadDays();
+    let expenses = loadExpenses();
+    let curDay = 0;
+    let curStop = 0;
+    let editingIndex = -1;
+    let pendingDeleteIdx = -1;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function won(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+
+    function toSvgPos(stop) {
+      const lng = stop.lng || 126.55;
+      const lat = stop.lat || 33.38;
+      const x = Math.max(65, Math.min(365, 65 + ((lng - 126.18) / (126.96 - 126.18)) * 300));
+      const y = Math.max(55, Math.min(180, 180 - ((lat - 33.22) / (33.54 - 33.22)) * 125));
+      return { x: Math.round(x), y: Math.round(y) };
+    }
+
+    function renderSvgMap() {
+      const stops = days[curDay].stops;
+      const pts = stops.map(toSvgPos);
+      let path = "";
+      for (let i = 0; i < pts.length - 1; i++) {
+        path += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[i+1].x}" y2="${pts[i+1].y}" stroke="#f97316" stroke-width="3" stroke-dasharray="6 5" />`;
+      }
+      const pins = pts.map((p, i) => {
+        const act = i === curStop;
+        return `
+          <g style="cursor:pointer" onclick="selectStop(${i})">
+            ${act ? `<circle cx="${p.x}" cy="${p.y}" r="18" fill="#fdba74" opacity="0.65"/>` : ""}
+            <circle cx="${p.x}" cy="${p.y}" r="${act ? 13 : 10}" fill="${act ? '#f97316' : '#ffffff'}" stroke="${act ? '#ea580c' : '#71717a'}" stroke-width="2.5"/>
+            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="${act ? 11 : 10}" font-weight="800" fill="${act ? '#ffffff' : '#18181b'}">${i + 1}</text>
+          </g>
+        `;
+      }).join("");
+
+      document.getElementById("jeju-svg").innerHTML = `
+        <path d="M55,132 C50,92 108,52 210,48 C312,44 374,74 378,108 C382,144 328,184 218,188 C110,192 60,168 55,132 Z" fill="#f7f4ec" stroke="#d5cfc4" stroke-width="2"/>
+        <ellipse cx="210" cy="118" rx="34" ry="20" fill="#e6efe4" stroke="#c8dbc3"/>
+        <text x="210" y="122" text-anchor="middle" font-size="11" fill="#6a8a65" font-weight="700">한라산</text>
+        ${path}
+        ${pins}
+      `;
+    }
+
+    function selectDay(d) {
+      curDay = d;
+      curStop = 0;
+      pendingDeleteIdx = -1;
+      document.querySelectorAll(".day-tab").forEach((el, idx) => el.classList.toggle("active", idx === d));
+      document.getElementById("exp-day").value = `DAY ${d + 1}`;
+      renderTimeline();
+      updateMapAndInfo();
+    }
+
+    function selectStop(s) {
+      curStop = s;
+      pendingDeleteIdx = -1;
+      renderTimeline();
+      updateMapAndInfo();
+    }
+
+    function moveStep(delta) {
+      const stops = days[curDay].stops;
+      const next = curStop + delta;
+      if (next >= 0 && next < stops.length) selectStop(next);
+      else if (delta > 0 && curDay < days.length - 1) selectDay(curDay + 1);
+      else if (delta < 0 && curDay > 0) {
+        curDay -= 1;
+        document.querySelectorAll(".day-tab").forEach((el, idx) => el.classList.toggle("active", idx === curDay));
+        curStop = Math.max(0, days[curDay].stops.length - 1);
+        renderTimeline();
+        updateMapAndInfo();
+      }
+    }
+
+    function buildNaverSearchUrl(stop) {
+      const q = stop.naverQuery || stop.name || "제주";
+      return `https://map.naver.com/p/search/${encodeURIComponent(q)}`;
+    }
+
+    function buildNaverDirUrl(stop) {
+      if (stop.lat && stop.lng) {
+        const name = encodeURIComponent(stop.name || "목적지");
+        return `https://map.naver.com/p/directions/-/${stop.lng.toFixed(6)},${stop.lat.toFixed(6)},${name},,ADDRESS_POI/car`;
+      }
+      return buildNaverSearchUrl(stop);
+    }
+
+    function updateMapAndInfo() {
+      const stops = days[curDay].stops;
+      renderSvgMap();
+
+      if (!stops.length) {
+        document.getElementById("cur-time").textContent = "-";
+        document.getElementById("cur-name").textContent = "일정 없음";
+        document.getElementById("cur-addr").textContent = "";
+        document.getElementById("cur-tip").textContent = "새 일정을 추가하면 네이버 지도로 바로 열 수 있어요.";
+        document.getElementById("cur-naver-search").setAttribute("href", "https://map.naver.com/p/search/%EC%A0%9C%EC%A3%BC");
+        document.getElementById("cur-naver-dir").setAttribute("href", "https://map.naver.com/p/search/%EC%A0%9C%EC%A3%BC");
+        document.getElementById("btn-prev").disabled = (curDay === 0);
+        document.getElementById("btn-next").disabled = (curDay === days.length - 1);
+        return;
+      }
+
+      if (curStop >= stops.length) curStop = stops.length - 1;
+      const stop = stops[curStop];
+      document.getElementById("cur-time").textContent = stop.time || "-";
+      document.getElementById("cur-name").textContent = stop.name;
+      document.getElementById("cur-addr").textContent = stop.addr || "제주특별자치도 (네이버 지도에서 위치 확인)";
+      document.getElementById("cur-tip").textContent = stop.tip || "메모 없음";
+      document.getElementById("cur-naver-search").setAttribute("href", buildNaverSearchUrl(stop));
+      document.getElementById("cur-naver-dir").setAttribute("href", buildNaverDirUrl(stop));
+
+      document.getElementById("btn-prev").disabled = (curDay === 0 && curStop === 0);
+      document.getElementById("btn-next").disabled = (curDay === days.length - 1 && curStop === stops.length - 1);
+    }
+
+    function renderTimeline() {
+      const day = days[curDay];
+      document.getElementById("day-title").textContent = day.title;
+      document.getElementById("day-sub").textContent = day.sub;
+
+      const list = document.getElementById("timeline");
+      if (!day.stops.length) {
+        list.innerHTML = `<div class="exp-empty">등록된 일정이 없어요. 위 [+ 일정 추가]를 눌러보세요.</div>`;
+        return;
+      }
+
+      list.innerHTML = day.stops.map((s, idx) => `
+        <div class="stop-item ${idx === curStop ? 'active' : ''}" onclick="selectStop(${idx})">
+          <div class="stop-idx">${idx + 1}</div>
+          <div class="stop-body">
+            <div class="stop-top">
+              <span class="stop-name">${esc(s.name)}</span>
+              <span class="stop-time">${esc(s.time)}</span>
+            </div>
+            <div class="stop-note">${esc(s.tip)}</div>
+            <div class="stop-tools" onclick="event.stopPropagation()">
+              ${s.cost > 0 ? `<span class="stop-cost-badge">💸 ${won(s.cost)}</span>` : `<span></span>`}
+              <div class="mini-btns">
+                ${idx > 0 ? `<button class="mini-btn" type="button" onclick="reorderStop(${idx}, -1)">▲</button>` : ``}
+                ${idx < day.stops.length - 1 ? `<button class="mini-btn" type="button" onclick="reorderStop(${idx}, 1)">▼</button>` : ``}
+                <button class="mini-btn" type="button" onclick="openStopModal(${idx})">수정</button>
+                <button class="mini-btn del" type="button" onclick="deleteStop(${idx})">${pendingDeleteIdx === idx ? '정말 삭제?' : '삭제'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function reorderStop(idx, delta) {
+      const stops = days[curDay].stops;
+      const target = idx + delta;
+      if (target < 0 || target >= stops.length) return;
+      const tmp = stops[idx];
+      stops[idx] = stops[target];
+      stops[target] = tmp;
+      if (curStop === idx) curStop = target;
+      else if (curStop === target) curStop = idx;
+      pendingDeleteIdx = -1;
+      saveDays();
+      renderTimeline();
+      updateMapAndInfo();
+    }
+
+    function deleteStop(idx) {
+      if (pendingDeleteIdx !== idx) {
+        pendingDeleteIdx = idx;
+        renderTimeline();
+        return;
+      }
+      days[curDay].stops.splice(idx, 1);
+      pendingDeleteIdx = -1;
+      if (curStop >= days[curDay].stops.length) curStop = Math.max(0, days[curDay].stops.length - 1);
+      saveDays();
+      renderTimeline();
+      updateMapAndInfo();
+    }
+
+    function openStopModal(idx) {
+      editingIndex = idx;
+      const isEdit = idx >= 0;
+      document.getElementById("modal-title").textContent = isEdit ? `DAY ${curDay + 1} 일정 수정` : `DAY ${curDay + 1} 일정 추가`;
+      if (isEdit) {
+        const s = days[curDay].stops[idx];
+        document.getElementById("m-time").value = s.time || "";
+        document.getElementById("m-name").value = s.name || "";
+        document.getElementById("m-addr").value = s.addr || "";
+        document.getElementById("m-tip").value = s.tip || "";
+        document.getElementById("m-cost").value = s.cost || "";
+      } else {
+        document.getElementById("m-time").value = "";
+        document.getElementById("m-name").value = "";
+        document.getElementById("m-addr").value = "";
+        document.getElementById("m-tip").value = "";
+        document.getElementById("m-cost").value = "";
+      }
+      document.getElementById("stop-modal").classList.add("open");
+    }
+
+    function closeStopModal() { document.getElementById("stop-modal").classList.remove("open"); }
+
+    function saveStop(e) {
+      e.preventDefault();
+      const time = document.getElementById("m-time").value.trim();
+      const name = document.getElementById("m-name").value.trim();
+      const addr = document.getElementById("m-addr").value.trim();
+      const tip = document.getElementById("m-tip").value.trim();
+      const costVal = parseInt(document.getElementById("m-cost").value || "0", 10) || 0;
+      if (!name) return;
+
+      if (editingIndex >= 0) {
+        const prev = days[curDay].stops[editingIndex];
+        days[curDay].stops[editingIndex] = { ...prev, time, name, addr, tip, cost: costVal, naverQuery: name };
+        curStop = editingIndex;
+      } else {
+        days[curDay].stops.push({ time, name, addr, tip, cost: costVal, lat: 33.3890, lng: 126.5500, naverQuery: name });
+        curStop = days[curDay].stops.length - 1;
+        if (costVal > 0) {
+          expenses.unshift({ id: Date.now(), day: `DAY ${curDay + 1}`, title: name, amount: costVal });
+          saveExpenses();
+        }
+      }
+
+      saveDays();
+      closeStopModal();
+      renderTimeline();
+      updateMapAndInfo();
+      renderExpenses();
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      const day = document.getElementById("exp-day").value;
+      const title = document.getElementById("exp-title").value.trim();
+      const amount = parseInt(document.getElementById("exp-amt").value || "0", 10);
+      if (!title || isNaN(amount) || amount < 0) return;
+      expenses.unshift({ id: Date.now(), day, title, amount });
+      saveExpenses();
+      document.getElementById("exp-title").value = "";
+      document.getElementById("exp-amt").value = "";
+      renderExpenses();
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(x => x.id !== id);
+      saveExpenses();
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const spent = expenses.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+      document.getElementById("spent-total").textContent = won(spent);
+      document.getElementById("grand-total").textContent = won(FIXED_COST + spent);
+      document.getElementById("exp-count").textContent = `${expenses.length}건`;
+      document.getElementById("exp-sum-inline").textContent = won(spent);
+
+      const list = document.getElementById("exp-list");
+      if (!expenses.length) {
+        list.innerHTML = `<div class="exp-empty">아직 기록한 지출이 없어요. 위에서 사용처와 금액을 입력해 보세요.</div>`;
+        return;
+      }
+      list.innerHTML = expenses.map(x => `
+        <div class="exp-item">
+          <span class="exp-day">${esc(x.day)}</span>
+          <span class="exp-title">${esc(x.title)}</span>
+          <span class="exp-amt">${won(x.amount)}</span>
+          <button class="mini-btn del" type="button" onclick="deleteExpense(${x.id})">삭제</button>
+        </div>
+      `).join("");
+    }
+
+    function isDone(c) {
+      try {
+        const v = localStorage.getItem(c.key);
+        if (v === null) return c.defaultDone;
+        return v === "1";
+      } catch (e) { return c.defaultDone; }
+    }
+
+    function toggleCheck(key, def) {
+      try {
+        const cur = localStorage.getItem(key);
+        const next = (cur === null ? !def : cur !== "1");
+        localStorage.setItem(key, next ? "1" : "0");
+      } catch (e) {}
+      renderChecks();
+    }
+
+    function renderChecks() {
+      let doneCnt = 0;
+      const html = CHECKS.map(c => {
+        const done = isDone(c);
+        if (done) doneCnt += 1;
+        return `
+          <label class="check-item ${done ? 'done' : ''}" onclick="event.preventDefault(); toggleCheck('${c.key}', ${c.defaultDone})">
+            <input type="checkbox" ${done ? 'checked' : ''} />
+            <span>${c.label}</span>
+            <span class="check-tag">${done ? '완료' : '대기'}</span>
+          </label>
+        `;
+      }).join("");
+      document.getElementById("check-list").innerHTML = html;
+      document.getElementById("res-count").textContent = `예약 ${doneCnt}/${CHECKS.length}`;
+    }
+
+    function scrollToEl(id) { document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
+
+    renderTimeline();
+    renderExpenses();
+    renderChecks();
+    updateMapAndInfo();
+  </script>
+</body>
+</html>
